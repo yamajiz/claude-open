@@ -22,13 +22,22 @@
 (function () {
   // 受け取るのは次のどちらか1つだけ。指示文はこのページの中で組み立てる（外から任意の文を入れさせない）
   //   ?id=<Notion の行id 32桁の英数字>   … 「▶ 始める」
+  //     &session=<local_…>（任意）          … 行に担当セッションがあれば、そのセッションを開く（2026-12-02）
   //   ?mtg=<会議の日時 YYYYMMDD-HHMMSS>  … Muse の議事録通知からの「TODO整理」（会議名は公開ページに載せないため数字だけ）
   var q = new URLSearchParams(location.search);
   var id = (q.get("id") || "").replace(/-/g, "").toLowerCase();
   var mtg = (q.get("mtg") || "").trim();
+  var session = (q.get("session") || "").trim();
   var msg = document.getElementById("msg"), go = document.getElementById("go");
   var prompt, folder;
-  if (/^[0-9a-f]{32}$/.test(id) && !mtg) {
+  if (/^[0-9a-f]{32}$/.test(id) && !mtg && /^local_[A-Za-z0-9-]{1,64}$/.test(session)) {
+    // 担当セッションを開く（Claude アプリの受け付ける形と同じ検査）。アーカイブ済みだと画面は開かない
+    msg.textContent = "担当のセッションを開いています…";
+    go.textContent = "担当のセッションを開く";
+    go.href = "claude://code/continue?session=" + encodeURIComponent(session);
+    setTimeout(function () { location.href = go.href; }, 300);
+    return;
+  } else if (/^[0-9a-f]{32}$/.test(id) && !mtg && !session) {
     prompt = "Notion TODO の行を始めます。行id: " + id + "\n" +
       "notion-todo Skill の「始める」手順に従ってください（notion-todo start " + id + "）。";
     // 最初は ClaudeCode の一番上で開く（前回のフォルダ＝別プロジェクトの決まりで開かないため）。
