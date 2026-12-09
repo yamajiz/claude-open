@@ -17,6 +17,7 @@
 <body>
 <p id="msg">Claude Code を開いています…</p>
 <a class="btn" id="go" href="#">Claude Code で開く</a>
+<a class="btn" id="fresh" href="#" style="display:none;background:#6b6b6b">新しく始める（前のセッションが開かないとき）</a>
 <p class="note">開かないときは上のボタンを押してください。ブラウザに「Claude を開きますか？」と聞かれたら「開く」を選びます（「常に許可」にすると次から聞かれません）。開いたらこのタブは閉じて構いません。</p>
 <script>
 (function () {
@@ -35,6 +36,14 @@
     msg.textContent = "担当のセッションを開いています…";
     go.textContent = "担当のセッションを開く";
     go.href = "claude://code/continue?session=" + encodeURIComponent(session);
+    // 担当セッションがアーカイブ済み・別の Mac のときは開かないので、新しく始める道を残す（2026-12-09）
+    var fresh = document.getElementById("fresh");
+    fresh.href = "claude://code/new?q=" + encodeURIComponent(
+      "Notion TODO の行を始めます。行id: " + id + "\n" +
+      "notion-todo Skill の「始める」手順に従ってください（notion-todo start " + id + "）。\n" +
+      "前の担当セッション " + session + " が開かなかったため、新しく始めます。") +
+      "&folder=" + encodeURIComponent("~/Documents/Vives/ClaudeCode");
+    fresh.style.display = "block";
     setTimeout(function () { location.href = go.href; }, 300);
     return;
   } else if (/^[0-9a-f]{32}$/.test(id) && !mtg && !session) {
