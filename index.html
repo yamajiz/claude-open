@@ -33,8 +33,8 @@
   var prompt, folder;
   if (/^[0-9a-f]{32}$/.test(id) && !mtg && /^local_[A-Za-z0-9-]{1,64}$/.test(session)) {
     // 担当セッションを開く（Claude アプリの受け付ける形と同じ検査）。アーカイブ済みだと画面は開かない
-    msg.textContent = "担当のセッションを開いています…";
-    go.textContent = "担当のセッションを開く";
+    msg.textContent = "担当のセッションを開いています…（すでにその画面を見ているときは、画面は変わりません）";
+    go.textContent = "担当のセッションへ切り替える";
     go.href = "claude://code/continue?session=" + encodeURIComponent(session);
     // 担当セッションがアーカイブ済み・別の Mac のときは開かないので、新しく始める道を残す（2026-12-09）
     var fresh = document.getElementById("fresh");
